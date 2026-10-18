@@ -12,10 +12,10 @@ import {
   Image,
   Linking,
 } from 'react-native';
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, signOut } from 'firebase/auth';
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, signOut, deleteUser } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
-import { ref as storageRef, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { ref as storageRef, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
 import { auth, db, storage, functions } from '@/constants/firebase';
 import * as ImagePicker from 'expo-image-picker';
 import { useTranslation } from 'react-i18next';
@@ -141,47 +141,69 @@ export default function LoginScreen() {
     try {
       if (isRegistrierung) {
         const { user } = await createUserWithEmailAndPassword(auth, email.trim(), passwort);
-        const vollname = `${vorname.trim()} ${nachname.trim()}`;
-        await updateProfile(user, { displayName: vollname });
-        const nutzerDaten: Record<string, any> = {
-          vorname: vorname.trim(),
-          nachname: nachname.trim(),
-          email: email.trim(),
-          telefon: telefon.trim(),
-          strasse: strasse.trim(),
-          ortschaft: ortschaft.trim(),
-          rolle,
-          erstelltAm: Date.now(),
-        };
-        if (rolle === 'fahrer') {
-          nutzerDaten.baujahr = parseInt(baujahr.trim(), 10);
-        }
-        // Ausweis hochladen
-        if (ausweisUri) {
-          try {
-            const xhr = new XMLHttpRequest();
-            const blob: Blob = await new Promise((resolve, reject) => {
-              xhr.onload = () => resolve(xhr.response);
-              xhr.onerror = reject;
-              xhr.responseType = 'blob';
-              xhr.open('GET', ausweisUri);
-              xhr.send();
-            });
-            const fRef = storageRef(storage, `ausweis/${user.uid}/dokument`);
-            const snap = await uploadBytes(fRef, blob);
-            nutzerDaten.ausweisUrl = await getDownloadURL(snap.ref);
-          } catch {
-            // Upload-Fehler blockiert nicht die Registrierung
-          }
-        }
-        await setDoc(doc(db, 'nutzer', user.uid), nutzerDaten);
-        if (rolle === 'fahrer') {
-          await setDoc(doc(db, 'fahrer', user.uid), {
-            name: vollname,
-            baujahr: parseInt(baujahr.trim(), 10),
-            online: false,
+        // Ab hier existiert das Auth-Konto. Scheitert einer der folgenden Schritte
+        // (z. B. Verbindungsabbruch beim Schreiben des nutzer-Dokuments), muss das
+        // Konto wieder weg — sonst bleibt ein Login ohne Profil zurueck: der Nutzer
+        // kann sich anmelden, hat aber kein nutzer-Dokument und landet dauerhaft im
+        // "Wie heisst du?"-Screen, und die E-Mail ist fuer einen neuen Versuch
+        // blockiert ("bereits registriert"). Zwei solche Konten lagen bis
+        // 2026-10-18 in der Produktion.
+        let hochgeladenerAusweis: string | null = null;
+        try {
+          const vollname = `${vorname.trim()} ${nachname.trim()}`;
+          await updateProfile(user, { displayName: vollname });
+          const nutzerDaten: Record<string, any> = {
+            vorname: vorname.trim(),
+            nachname: nachname.trim(),
+            email: email.trim(),
+            telefon: telefon.trim(),
+            strasse: strasse.trim(),
+            ortschaft: ortschaft.trim(),
+            rolle,
             erstelltAm: Date.now(),
-          });
+          };
+          if (rolle === 'fahrer') {
+            nutzerDaten.baujahr = parseInt(baujahr.trim(), 10);
+          }
+          // Ausweis hochladen
+          if (ausweisUri) {
+            try {
+              const xhr = new XMLHttpRequest();
+              const blob: Blob = await new Promise((resolve, reject) => {
+                xhr.onload = () => resolve(xhr.response);
+                xhr.onerror = reject;
+                xhr.responseType = 'blob';
+                xhr.open('GET', ausweisUri);
+                xhr.send();
+              });
+              const pfad = `ausweis/${user.uid}/dokument`;
+              const fRef = storageRef(storage, pfad);
+              const snap = await uploadBytes(fRef, blob);
+              hochgeladenerAusweis = pfad;
+              nutzerDaten.ausweisUrl = await getDownloadURL(snap.ref);
+            } catch {
+              // Upload-Fehler blockiert nicht die Registrierung
+            }
+          }
+          await setDoc(doc(db, 'nutzer', user.uid), nutzerDaten);
+          if (rolle === 'fahrer') {
+            await setDoc(doc(db, 'fahrer', user.uid), {
+              name: vollname,
+              baujahr: parseInt(baujahr.trim(), 10),
+              online: false,
+              erstelltAm: Date.now(),
+            });
+          }
+        } catch {
+          // Rollback, damit der Nutzer es mit derselben E-Mail erneut versuchen kann.
+          // Das Ausweis-Foto zuerst, solange das Konto noch existiert — danach greifen
+          // die Storage-Rules nicht mehr (sie pruefen request.auth.uid == userId).
+          if (hochgeladenerAusweis) {
+            await deleteObject(storageRef(storage, hochgeladenerAusweis)).catch(() => {});
+          }
+          await deleteUser(user).catch(() => {});
+          setFehler(t('login.fehlerRegistrierung'));
+          return;
         }
         try {
           await httpsCallable(functions, 'sendeBestaetigungsMail')({});
