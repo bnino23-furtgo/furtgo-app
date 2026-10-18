@@ -49,7 +49,8 @@
     "bestaetigungTitel": "✉️ Verification email sent",
     "bestaetigungText": "We sent a verification link to {{email}}. Please click the link and log in again.",
     "bestaetigungErneutSenden": "Resend verification email",
-    "bestaetigungErneutGesendet": "Verification email was resent. Please check your inbox."
+    "bestaetigungErneutGesendet": "Verification email was resent. Please check your inbox.",
+    "fehlerRegistrierung": "Registration failed. Please check your internet connection and try again."
   },
   "fahrer": {
     "dashboard": "Driver Dashboard",
@@ -84,6 +85,10 @@
     "standortFehltText": "Please allow location access in the browser to go online.",
     "benachrichtigung": "🚕 Furtgo — You are online",
     "benachrichtigungText": "Waiting for new orders...",
+    "bgStandortTitel": "Background location",
+    "bgStandortText": "So passengers can find you on the map, Furtgo collects your location even when the app is in the background or closed — but only while you are online. As soon as you go offline, collection stops immediately.\n\nIn the next step, choose «Allow all the time».",
+    "bgStandortWeiter": "Got it, continue",
+    "bgStandortAblehnen": "Don't allow",
     "pausenWarnungTitel": "⏸️ Time for a break",
     "pausenWarnungText": "You've been online for 4.5 hours. Plan a break of at least 45 minutes now.",
     "bubblePermissionTitel": "Show Furtgo over other apps",

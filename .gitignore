@@ -43,9 +43,14 @@ app-example
 /android
 
 # Firebase secrets
-service-account.json/
+# Ohne Slash, damit sowohl der Ordner "service-account.json/" (so liegt der
+# Admin-SDK-Key aktuell) als auch eine gleichnamige Datei erfasst sind.
+service-account.json
 google-services.json
 GoogleService-Info.plist
+
+# Play Console API-Key fuer "eas submit"
+play-service-account.json
 
 # Lokale Ops-Tools (nicht committen)
 scripts/reset-test-abo.js

@@ -49,7 +49,8 @@
     "bestaetigungTitel": "✉️ Bestätigungs-Mail gesendet",
     "bestaetigungText": "Wir haben einen Bestätigungs-Link an {{email}} gesendet. Bitte klicke den Link und logge dich danach neu ein.",
     "bestaetigungErneutSenden": "Bestätigungs-Mail erneut senden",
-    "bestaetigungErneutGesendet": "Bestätigungs-Mail wurde erneut gesendet. Bitte prüfe dein Postfach."
+    "bestaetigungErneutGesendet": "Bestätigungs-Mail wurde erneut gesendet. Bitte prüfe dein Postfach.",
+    "fehlerRegistrierung": "Registrierung fehlgeschlagen. Bitte prüfe deine Internetverbindung und versuche es erneut."
   },
   "fahrer": {
     "dashboard": "Fahrer-Dashboard",
@@ -84,6 +85,10 @@
     "standortFehltText": "Bitte erlaube den Standortzugriff im Browser, um online zu gehen.",
     "benachrichtigung": "🚕 Furtgo — Du bist online",
     "benachrichtigungText": "Warte auf neue Aufträge...",
+    "bgStandortTitel": "Standort im Hintergrund",
+    "bgStandortText": "Damit Fahrgäste dich auf der Karte finden, erfasst Furtgo deinen Standort auch dann, wenn die App im Hintergrund läuft oder geschlossen ist — aber nur, solange du online bist. Sobald du offline gehst, stoppt die Erfassung sofort.\n\nWähle im nächsten Schritt «Immer zulassen».",
+    "bgStandortWeiter": "Verstanden, weiter",
+    "bgStandortAblehnen": "Nicht erlauben",
     "pausenWarnungTitel": "⏸️ Zeit für eine Pause",
     "pausenWarnungText": "Du bist seit 4,5 Stunden online. Plane jetzt eine Pause von mindestens 45 Minuten ein.",
     "bubblePermissionTitel": "Furtgo über andere Apps anzeigen",

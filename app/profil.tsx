@@ -19,7 +19,6 @@ import {
   EmailAuthProvider,
   reauthenticateWithCredential,
   signOut,
-  deleteUser,
 } from 'firebase/auth';
 import { doc, setDoc, getDoc, getDocs, collection, query, where } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
@@ -74,6 +73,7 @@ export default function ProfilScreen() {
 
   // Konto löschen Modal
   const [loeschenModal, setLoeschenModal] = useState(false);
+  const [loeschenLaden, setLoeschenLaden] = useState(false);
 
   // Sprachauswahl
   const [sprachModal, setSprachModal] = useState(false);
@@ -188,16 +188,26 @@ export default function ProfilScreen() {
     }
   };
 
+  // Löscht server-seitig: nutzer-/fahrer-Dokument, Schichten, Online-Events,
+  // Ausweis- und Fahrer-Dokumente im Storage, zuletzt den Auth-Account.
+  // Rechnungen bleiben (10 Jahre Aufbewahrungspflicht, OR Art. 957a).
+  // Vorher lief hier nur deleteUser() → Personendaten blieben verwaist liegen.
   const kontoLoeschenBestaetigt = async () => {
+    setLoeschenLaden(true);
     try {
-      if (user) await deleteUser(user);
+      await httpsCallable(functions, 'loescheKonto')();
+      setLoeschenModal(false);
+      await signOut(auth).catch(() => {});
     } catch (e: any) {
       setLoeschenModal(false);
-      if (e.code === 'auth/requires-recent-login') {
-        zeigeHinweis(t('profil.erneutAnmelden'), t('profil.erneutAnmeldenText'));
-      } else {
-        zeigeHinweis(t('allgemein.fehler'), t('allgemein.fehler'));
-      }
+      // Die Callable formuliert ihre Fehlermeldungen für den Nutzer (laufende Fahrt,
+      // Datei-Löschung fehlgeschlagen) — die zeigen wir direkt an statt generisch.
+      const serverMeldung =
+        e?.code === 'functions/failed-precondition' || e?.code === 'functions/internal';
+      const meldung = serverMeldung && e?.message ? e.message : t('allgemein.fehler');
+      zeigeHinweis(t('allgemein.fehler'), meldung);
+    } finally {
+      setLoeschenLaden(false);
     }
   };
 
@@ -562,14 +572,20 @@ export default function ProfilScreen() {
               <TouchableOpacity
                 style={[styles.modalBtn, { backgroundColor: '#333' }]}
                 onPress={() => setLoeschenModal(false)}
+                disabled={loeschenLaden}
               >
                 <Text style={styles.modalBtnText}>{t('fahrer.abbrechen')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.modalBtn, { backgroundColor: '#e53e3e' }]}
                 onPress={kontoLoeschenBestaetigt}
+                disabled={loeschenLaden}
               >
-                <Text style={[styles.modalBtnText, { color: '#fff' }]}>{t('profil.loeschen')}</Text>
+                {loeschenLaden ? (
+                  <ActivityIndicator color="#fff" />
+                ) : (
+                  <Text style={[styles.modalBtnText, { color: '#fff' }]}>{t('profil.loeschen')}</Text>
+                )}
               </TouchableOpacity>
             </View>
           </View>

@@ -42,6 +42,7 @@ import { applyLanguageForRole } from '@/i18n';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FloatingBubble from '@/modules/floating-bubble/src';
 import { STANDORT_TASK, ONLINE_UID_KEY, AKTIVE_FAHRT_KEY } from '@/tasks/standortTask';
+import { bestaetige } from '@/utils/dialog';
 
 async function abozahlungStarten() {
   try {
@@ -64,6 +65,9 @@ const TARIFE: Record<Kategorie, { grundpreis: number; proKm: number; label: stri
 // ARV-2 Pausen-Warnung (Stufe 4): nach 4,5 h ununterbrochener Online-Zeit erinnern.
 const PAUSEN_WARN_ID = 'pausen-warnung';
 const PAUSEN_WARN_SEKUNDEN = 4.5 * 60 * 60; // 16200 s — ARV-2-Grenze (max. 4,5 h Lenkzeit am Stück)
+
+// Merker: Prominent Disclosure für Hintergrund-Standort wurde schon gezeigt (Play-Pflicht).
+const BG_HINWEIS_KEY = 'furtgo_bg_standort_hinweis';
 
 // expo-notifications funktioniert nicht in Expo Go ab SDK 53
 const isExpoGo = Constants.executionEnvironment === 'storeClient';
@@ -394,6 +398,31 @@ export default function FahrerDashboard() {
         // fahrt.tsx um das GPS konkurrieren (Standort friert ein).
         const aktiveFahrt = await AsyncStorage.getItem(AKTIVE_FAHRT_KEY);
         if (aktiveFahrt) return;
+
+        // Google-Play-Pflicht ("Prominent Disclosure", Location-Permissions-Policy):
+        // Vor dem System-Dialog für Hintergrund-Standort muss die App selbst erklären,
+        // welche Daten im Hintergrund erhoben werden und wozu — mit aktiver Zustimmung.
+        // Ohne diesen Schritt wird das Background-Location-Formular im Play Console
+        // abgelehnt. Nur einmal zeigen; wer ablehnt, landet im JS-Interval-Fallback.
+        const schonErteilt = await Location.getBackgroundPermissionsAsync()
+          .then((p) => p.status === 'granted')
+          .catch(() => false);
+        if (!schonErteilt) {
+          const schonGefragt = await AsyncStorage.getItem(BG_HINWEIS_KEY);
+          if (!schonGefragt) {
+            const ok = await bestaetige({
+              titel: t('fahrer.bgStandortTitel'),
+              nachricht: t('fahrer.bgStandortText'),
+              bestaetigenText: t('fahrer.bgStandortWeiter'),
+              abbrechenText: t('fahrer.bgStandortAblehnen'),
+            });
+            await AsyncStorage.setItem(BG_HINWEIS_KEY, '1');
+            if (!ok) {
+              starteIntervalHeartbeat(ref);
+              return;
+            }
+          }
+        }
 
         const { status } = await Location.requestBackgroundPermissionsAsync();
         if (status === 'granted') {

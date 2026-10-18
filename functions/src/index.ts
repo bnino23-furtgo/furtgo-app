@@ -9,6 +9,7 @@ export { createAboPaymentPage, pfcWebhook, chargeMonthlySubscriptions, cancelAbo
 export { createStripeAboSession, stripeWebhook, chargeStripeMonthlySubscriptions } from './stripeAbo';
 export { pruefeUid } from './uidPruefung';
 export { setAdminClaim } from './adminClaim';
+export { loescheKonto, raeumeHalbeKontenAuf } from './kontoLoeschung';
 export {
   sendeSupportMail,
   sendeVerifikationsMail,

@@ -47,7 +47,8 @@
     "bestaetigungTitel": "✉️ E-mail de confirmation envoyé",
     "bestaetigungText": "Nous avons envoyé un lien de confirmation à {{email}}. Cliquez sur le lien, puis reconnectez-vous.",
     "bestaetigungErneutSenden": "Renvoyer l'e-mail de confirmation",
-    "bestaetigungErneutGesendet": "L'e-mail de confirmation a été renvoyé. Veuillez vérifier votre boîte de réception."
+    "bestaetigungErneutGesendet": "L'e-mail de confirmation a été renvoyé. Veuillez vérifier votre boîte de réception.",
+    "fehlerRegistrierung": "L'inscription a échoué. Vérifie ta connexion Internet et réessaie."
   },
   "fahrer": {
     "dashboard": "Tableau de bord chauffeur",
@@ -82,6 +83,10 @@
     "standortFehltText": "Veuillez autoriser l'accès à la position pour passer en ligne.",
     "benachrichtigung": "🚕 Furtgo — Vous êtes en ligne",
     "benachrichtigungText": "En attente de nouvelles commandes...",
+    "bgStandortTitel": "Position en arrière-plan",
+    "bgStandortText": "Pour que les passagers puissent te trouver sur la carte, Furtgo enregistre ta position même lorsque l'application est en arrière-plan ou fermée — mais uniquement tant que tu es en ligne. Dès que tu passes hors ligne, l'enregistrement s'arrête immédiatement.\n\nÀ l'étape suivante, choisis « Toujours autoriser ».",
+    "bgStandortWeiter": "Compris, continuer",
+    "bgStandortAblehnen": "Ne pas autoriser",
     "pausenWarnungTitel": "⏸️ Il est temps de faire une pause",
     "pausenWarnungText": "Tu es en ligne depuis 4 h 30. Prévois maintenant une pause d'au moins 45 minutes.",
     "bubblePermissionTitel": "Afficher Furtgo par-dessus les autres apps",
