@@ -11,8 +11,8 @@ const SUPPORT_EMAIL = 'support.furtgo@gmail.com';
 // Mails werden ausschliesslich ueber diese Callables eingereiht — Empfaenger und
 // Inhalt werden server-seitig bestimmt, der Client kann keinen beliebigen
 // Empfaenger mehr waehlen (verhindert Phishing/Spam ueber support.furtgo@gmail.com).
-// Das Admin-SDK umgeht die Rules, der Versand laeuft danach wie bisher ueber die
-// Trigger-Email-Extension.
+// Das Admin-SDK umgeht die Rules, der Versand laeuft danach ueber die eigene
+// Function `mailAusliefern` (mailAuslieferung.ts, ersetzt die Extension).
 
 const escapeHtml = (s: unknown): string =>
   String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

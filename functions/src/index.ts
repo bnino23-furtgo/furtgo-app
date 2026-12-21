@@ -19,6 +19,7 @@ export {
   sendeBestaetigungsMail,
   sendePasswortResetMail,
 } from './mailVersand';
+export { mailAusliefern } from './mailAuslieferung';
 
 const REGION = 'europe-west6';
 
