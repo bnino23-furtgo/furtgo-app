@@ -54,3 +54,10 @@ play-service-account.json
 
 # Lokale Ops-Tools (nicht committen)
 scripts/reset-test-abo.js
+
+# Rohaufnahmen fuer Play Store (enthalten echte Namen, Kennzeichen, E-Mail)
+store-grafiken/1000*.jpg
+store-grafiken/Screenshot_*
+store-grafiken/Screen_Recording_*
+# Firebase ext:export schreibt SMTP-Passwort im Klartext
+extensions/

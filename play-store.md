@@ -57,6 +57,10 @@ Drei Berechtigungen lösen eine manuelle Prüfung aus. Texte zum Einfügen:
 > solange der Fahrer den Online-Schalter aktiviert hat, und wird beim
 > Offline-Gehen sofort beendet. Fahrgäste benötigen diese Berechtigung nicht.
 
+**Stand 2026-12-21:** Video fertig und geprüft → `store-grafiken/furtgo-hintergrund-standort-demo.mp4`
+(41 s, Login mit E-Mail herausgeschnitten). Als „Nicht gelistet“ auf YouTube hochladen, Link hier
+eintragen: _____. Die Original-Aufnahme `Screen_Recording_…mp4` zeigt die Login-E-Mail → nicht verwenden.
+
 Das Demo-Video (unlisted YouTube-Link genügt) muss zeigen:
 1. die In-App-Erklärung vor dem System-Dialog (ist eingebaut, `fahrer.bgStandortText`),
 2. den System-Dialog mit „Immer zulassen",
@@ -185,9 +189,9 @@ AGB und Datenschutz: https://furtgo.ch/legal.html
 
 | Asset | Format | Status |
 |---|---|---|
-| App-Icon | 512 × 512 PNG, kein Alpha | aus `assets/images/icon.png` ableiten |
-| Feature-Graphic | 1024 × 500 PNG | fehlt — in Canva bauen, Furtgo-Gelb/Dunkelblau |
-| Screenshots Handy | min. 2, max. 8, 9:16 | fehlt |
+| App-Icon | 512 × 512 PNG, kein Alpha | ✅ `store-grafiken/icon-512.png` |
+| Feature-Graphic | 1024 × 500 PNG | ✅ `store-grafiken/feature-graphic.png` (Quelle: `feature-graphic.html`, mit Edge headless gerendert) |
+| Screenshots Handy | min. 2, max. 8, Seitenverhältnis max. 1:2 | ✅ 6 Stück in `store-grafiken/play-screenshots/` (1080 × 2115, Status-/Navigationsleiste abgeschnitten, Fahrername + Kennzeichen durch Beispieldaten ersetzt) |
 | Tablet-Screenshots | optional | nicht nötig |
 
 Screenshots, die den Nutzen zeigen (am A54 aufnehmen):

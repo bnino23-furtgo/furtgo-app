@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;width:1024px;height:500px;overflow:hidden}
+body{background:linear-gradient(90deg,#05050f 0%,#141450 35%,#22228a 70%,#3532c8 100%);font-family:'Segoe UI',Arial,sans-serif;display:flex;align-items:center}
+canvas{margin-left:50px;flex:none;width:400px;height:267px}
+.txt{margin-left:40px;color:#fff}
+h1{font-size:52px;line-height:1.1;margin:0 0 18px;font-weight:700}
+h1 span{color:#FFC21A}
+p{font-size:25px;margin:0;color:#d9dcff;line-height:1.4}
+</style></head><body>
+<canvas id="c" width="420" height="280"></canvas>
+<div class="txt"><h1>Dein Taxi.<br><span>Fairer Preis.</span></h1>
+<p>Direkt beim Fahrer bestellen.<br>Keine Provision für Fahrer.</p></div>
+<script>
+const img=new Image();img.onload=()=>{const c=document.getElementById('c'),x=c.getContext('2d');
+x.drawImage(img,300,370,420,280,0,0,420,280);const d=x.getImageData(0,0,420,280),p=d.data;
+for(let i=0;i<p.length;i+=4){const a=Math.max(0,Math.min(1,(p[i]-70)/110));p[i+3]=Math.round(a*255);}
+x.putImageData(d,0,0);};img.src='../assets/images/icon.png';
+</script></body></html>
