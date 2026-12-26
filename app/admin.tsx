@@ -59,11 +59,17 @@ interface FahrgastDaten {
   istFahrer?: boolean;
 }
 
+type KartenZahlen = { aufruf?: number; scan?: number; bild?: number; qr?: number; kontakt?: number };
+
+const kartenText = (z: KartenZahlen) =>
+  `${z.aufruf ?? 0} Aufrufe · ${(z.bild ?? 0) + (z.qr ?? 0)} Downloads · ${z.scan ?? 0} im Browser geöffnet`;
+
 export default function AdminPanel() {
   const [istAdmin, setIstAdmin] = useState<boolean | null>(null);
   const [fahrer, setFahrer] = useState<FahrerDaten[]>([]);
   const [fahrgaeste, setFahrgaeste] = useState<FahrgastDaten[]>([]);
   const [laden, setLaden] = useState(false);
+  const [karten, setKarten] = useState<{ gesamt: KartenZahlen; heute: KartenZahlen } | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -74,8 +80,7 @@ export default function AdminPanel() {
         const ok = snap.data()?.istAdmin === true;
         setIstAdmin(ok);
         if (ok) {
-          fahrerLaden();
-          fahrgaesteLaden();
+          allesLaden();
         }
       } catch {
         setIstAdmin(false);
@@ -109,9 +114,24 @@ export default function AdminPanel() {
     }
   };
 
+  const kartenLaden = async () => {
+    try {
+      const j = new Date();
+      const tag = `${j.getFullYear()}-${String(j.getMonth() + 1).padStart(2, '0')}-${String(j.getDate()).padStart(2, '0')}`;
+      const [gesamt, heute] = await Promise.all([
+        getDoc(doc(db, 'statistik', 'visitenkarte')),
+        getDoc(doc(db, 'statistik', `visitenkarte_${tag}`)),
+      ]);
+      setKarten({ gesamt: gesamt.data() ?? {}, heute: heute.data() ?? {} });
+    } catch (e) {
+      console.log('Admin Visitenkarten-Zaehler Fehler (ignoriert):', e);
+    }
+  };
+
   const allesLaden = () => {
     fahrerLaden();
     fahrgaesteLaden();
+    kartenLaden();
   };
 
   const verifizierenSetzen = async (fahrerId: string, status: string) => {
@@ -261,6 +281,11 @@ export default function AdminPanel() {
 
       <Text style={styles.titel}>Admin-Panel</Text>
       <Text style={styles.sub}>{fahrer.length} Fahrer · {fahrgaeste.length} Fahrgäste</Text>
+      {karten && (
+        <Text style={styles.sub}>
+          Visitenkarten-Tool{'\n'}Heute: {kartenText(karten.heute)}{'\n'}Gesamt: {kartenText(karten.gesamt)}
+        </Text>
+      )}
 
       <TouchableOpacity style={styles.loeschenAlleBtn} onPress={alleAbgelehntenLoeschen}>
         <Text style={styles.loeschenAlleText}>🗑  Alle abgelehnten löschen</Text>

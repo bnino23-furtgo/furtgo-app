@@ -154,6 +154,12 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Nutzungszaehler (Visitenkarten-Tool): nur Admin liest, Cloud Function schreibt
+    match /statistik/{docId} {
+      allow read: if istAdmin();
+      allow write: if false;
+    }
+
     // Webhook-Events: nur Cloud Function (Admin SDK bypasst Rules)
     match /webhook_events/{eventId} {
       allow read, write: if false;

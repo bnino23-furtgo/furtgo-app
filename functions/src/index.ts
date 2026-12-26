@@ -20,6 +20,7 @@ export {
   sendePasswortResetMail,
 } from './mailVersand';
 export { mailAusliefern } from './mailAuslieferung';
+export { visitenkarteZaehler } from './visitenkarteZaehler';
 
 const REGION = 'europe-west6';
 
