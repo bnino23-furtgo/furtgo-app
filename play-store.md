@@ -222,15 +222,12 @@ Screenshots, die den Nutzen zeigen (am A54 aufnehmen):
 ## 9. Offene Entscheidungen
 
 1. **Web-Seite zur Löschanfrage** (Punkt 5) — muss vor dem Review stehen.
-2. **READ_MEDIA_IMAGES:** Die App fragt in `app/fahrer/dokumente.tsx` die
-   Galerie-Berechtigung ab. Googles Photo-and-Video-Permissions-Policy verlangt
-   dafür eine zusätzliche Deklaration. Da Dokumente ohnehin fast immer per Kamera
-   erfasst werden und `launchImageLibraryAsync` auf Android 13+ über den
-   System-Photo-Picker auch ohne Berechtigung funktioniert, liesse sich das
-   Formular einsparen — braucht aber einen Test auf einem Android-12-Gerät.
-3. **Paketname** ist `com.nino.furtgo` und nach der Veröffentlichung für immer
-   fixiert. Falls `ch.furtgo.app` gewünscht ist: **jetzt** ändern, danach nie mehr.
-   Achtung, das zieht ein neues `google-services.json` und neue Maps-Keys nach sich.
+2. **READ_MEDIA_IMAGES:** entfernt (2026-12-27). Die Galerie läuft über die
+   System-Fotoauswahl ohne Berechtigung, das Zusatzformular entfällt.
+   `blockedPermissions` in `app.json` sperrt auch `RECORD_AUDIO` und
+   `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, die sonst über Plugins und Bibliotheken
+   wieder hineinkommen.
+3. **Paketname:** `com.nino.furtgo` bleibt (Entscheid 2026-12-27).
 4. **Review-Risiko Personentransport:** Google fragt bei Taxi-/Mitfahr-Apps nach
    dem Nachweis, dass die Vermittlung zulässig ist. UID und Firmensitz bereithalten.
    Erste Review dauert bei neuen Accounts bis zu 7 Tage.

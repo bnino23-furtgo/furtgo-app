@@ -105,11 +105,7 @@ export default function DokumenteEinreichen() {
   };
 
   const fotoAusGalerie = async (key: FotoKey) => {
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== 'granted') {
-      Alert.alert('Berechtigung fehlt', 'Bitte erlaube den Galerie-Zugriff in den Einstellungen.');
-      return;
-    }
+    // System-Fotoauswahl: braucht keine Galerie-Berechtigung (Play-Store-Richtlinie)
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.7 });
     if (!result.canceled) setFotos((prev) => ({ ...prev, [key]: result.assets[0].uri }));
   };
