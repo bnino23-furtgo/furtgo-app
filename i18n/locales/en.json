@@ -96,7 +96,7 @@
     "bubblePermissionErlauben": "Allow",
     "bubblePermissionSpaeter": "Later",
     "battOptTitel": "Disable battery optimization",
-    "battOptText": "To keep the Furtgo bubble and ride notifications reliable during your shift, battery optimization should be disabled for Furtgo. Otherwise Android (especially Xiaomi, Huawei, Samsung) can kill the app in the background.",
+    "battOptText": "To keep the Furtgo bubble and ride notifications reliable during your shift, battery optimization should be disabled for Furtgo. Otherwise Android (especially Xiaomi, Huawei, Samsung) can kill the app in the background.\n\nIn the next step, tap “Battery” and choose “Unrestricted”.",
     "battOptErlauben": "Set up now",
     "battOptSpaeter": "Later",
     "nichtBereitTitel": "You cannot go online yet",

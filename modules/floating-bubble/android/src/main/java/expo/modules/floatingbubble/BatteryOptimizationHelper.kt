@@ -1,6 +1,5 @@
 package expo.modules.floatingbubble
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -16,11 +15,12 @@ object BatteryOptimizationHelper {
     return pm.isIgnoringBatteryOptimizations(context.packageName)
   }
 
-  @SuppressLint("BatteryLife")
-  fun requestIgnore(context: Context) {
+  // Oeffnet nur die App-Einstellungen, der Fahrer stellt den Akku-Modus dort selbst um.
+  // Bewusst ohne REQUEST_IGNORE_BATTERY_OPTIMIZATIONS (Play-Store-Richtlinie).
+  fun openSettings(context: Context) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
     val intent = Intent(
-      Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+      Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
       Uri.parse("package:${context.packageName}")
     ).apply {
       addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

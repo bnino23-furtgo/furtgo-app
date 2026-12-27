@@ -96,7 +96,7 @@
     "bubblePermissionErlauben": "Erlauben",
     "bubblePermissionSpaeter": "Später",
     "battOptTitel": "Akku-Optimierung deaktivieren",
-    "battOptText": "Damit die Furtgo-Bubble und Auftragsbenachrichtigungen während der Schicht zuverlässig laufen, sollte die Akku-Optimierung für Furtgo deaktiviert werden. Sonst kann Android (besonders Xiaomi, Huawei, Samsung) die App im Hintergrund killen.",
+    "battOptText": "Damit die Furtgo-Bubble und Auftragsbenachrichtigungen während der Schicht zuverlässig laufen, sollte die Akku-Optimierung für Furtgo deaktiviert werden. Sonst kann Android (besonders Xiaomi, Huawei, Samsung) die App im Hintergrund killen.\n\nTippe im nächsten Schritt auf «Akku» und wähle «Nicht eingeschränkt».",
     "battOptErlauben": "Jetzt einrichten",
     "battOptSpaeter": "Später",
     "nichtBereitTitel": "Du kannst noch nicht online gehen",

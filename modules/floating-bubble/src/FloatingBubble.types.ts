@@ -9,5 +9,5 @@ export interface FloatingBubbleAPI {
   stop(): Promise<void>;
   isRunning(): boolean;
   isBatteryOptimizationIgnored(): boolean;
-  requestIgnoreBatteryOptimization(): Promise<void>;
+  openBatterySettings(): Promise<void>;
 }

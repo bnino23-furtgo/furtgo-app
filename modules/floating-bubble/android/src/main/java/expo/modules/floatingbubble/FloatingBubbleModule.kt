@@ -38,8 +38,8 @@ class FloatingBubbleModule : Module() {
       BatteryOptimizationHelper.isIgnored(context())
     }
 
-    AsyncFunction("requestIgnoreBatteryOptimization") {
-      BatteryOptimizationHelper.requestIgnore(context())
+    AsyncFunction("openBatterySettings") {
+      BatteryOptimizationHelper.openSettings(context())
     }
   }
 

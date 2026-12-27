@@ -11,7 +11,7 @@ const noop: FloatingBubbleAPI = {
   stop: async () => {},
   isRunning: () => false,
   isBatteryOptimizationIgnored: () => true,
-  requestIgnoreBatteryOptimization: async () => {},
+  openBatterySettings: async () => {},
 };
 
 const FloatingBubble: FloatingBubbleAPI =
@@ -23,7 +23,7 @@ const FloatingBubble: FloatingBubbleAPI =
         stop: () => native.stop(),
         isRunning: () => Boolean(native.isRunning()),
         isBatteryOptimizationIgnored: () => Boolean(native.isBatteryOptimizationIgnored()),
-        requestIgnoreBatteryOptimization: () => native.requestIgnoreBatteryOptimization(),
+        openBatterySettings: () => native.openBatterySettings(),
       }
     : noop;
 

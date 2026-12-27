@@ -58,8 +58,8 @@ Drei Berechtigungen lösen eine manuelle Prüfung aus. Texte zum Einfügen:
 > Offline-Gehen sofort beendet. Fahrgäste benötigen diese Berechtigung nicht.
 
 **Stand 2026-12-21:** Video fertig und geprüft → `store-grafiken/furtgo-hintergrund-standort-demo.mp4`
-(41 s, Login mit E-Mail herausgeschnitten). Als „Nicht gelistet“ auf YouTube hochladen, Link hier
-eintragen: _____. Die Original-Aufnahme `Screen_Recording_…mp4` zeigt die Login-E-Mail → nicht verwenden.
+(41 s, Login mit E-Mail herausgeschnitten). Auf YouTube als „Nicht gelistet“ (geprüft 2026-12-27):
+https://youtube.com/shorts/YN1vpwiCRw8 — Die Original-Aufnahme `Screen_Recording_…mp4` zeigt die Login-E-Mail → nicht verwenden.
 
 Das Demo-Video (unlisted YouTube-Link genügt) muss zeigen:
 1. die In-App-Erklärung vor dem System-Dialog (ist eingebaut, `fahrer.bgStandortText`),
@@ -224,7 +224,8 @@ Screenshots, die den Nutzen zeigen (am A54 aufnehmen):
 1. **Web-Seite zur Löschanfrage** (Punkt 5) — muss vor dem Review stehen.
 2. **READ_MEDIA_IMAGES:** entfernt (2026-12-27). Die Galerie läuft über die
    System-Fotoauswahl ohne Berechtigung, das Zusatzformular entfällt.
-   `blockedPermissions` in `app.json` sperrt auch `RECORD_AUDIO` und
+   `blockedPermissions` in `app.json` sperrt auch `RECORD_AUDIO`,
+   `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` (Fahrer stellt den Akku-Modus selbst um) und
    `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, die sonst über Plugins und Bibliotheken
    wieder hineinkommen.
 3. **Paketname:** `com.nino.furtgo` bleibt (Entscheid 2026-12-27).
