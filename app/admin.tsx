@@ -14,6 +14,7 @@ import { router } from 'expo-router';
 import { collection, getDoc, getDocs, doc, updateDoc, deleteDoc } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import { auth, db, functions } from '@/constants/firebase';
+import { aboInfo, type FahrerAboFelder } from '@/utils/abo';
 
 interface FahrerDaten {
   id: string;
@@ -23,6 +24,7 @@ interface FahrerDaten {
   verifiziert?: string;
   gesperrt?: boolean;
   aboGueltigBis?: number;
+  abo?: FahrerAboFelder['abo'];
   dokumente?: {
     fahrzeugausweisUrl?: string;
     fuehrerscheinVorneUrl?: string;
@@ -227,7 +229,8 @@ export default function AdminPanel() {
 
   const aboVerlaengern = async (fahrerId: string) => {
     const f = fahrer.find((x) => x.id === fahrerId);
-    const basis = f?.aboGueltigBis && f.aboGueltigBis > Date.now() ? f.aboGueltigBis : Date.now();
+    // Ab dem angezeigten Ablaufdatum verlaengern, nicht ab heute
+    const basis = Math.max(aboInfo(f)?.bis ?? 0, Date.now());
     const neuesDatum = basis + 30 * 24 * 60 * 60 * 1000;
     await updateDoc(doc(db, 'fahrer', fahrerId), { aboGueltigBis: neuesDatum });
     setFahrer((prev) =>
@@ -301,7 +304,10 @@ export default function AdminPanel() {
 
       {laden && <ActivityIndicator color="#FFD700" style={{ marginTop: 20 }} />}
 
-      {fahrer.map((f) => (
+      {fahrer.map((f) => {
+        const abo = aboInfo(f);
+        const aboDatum = abo?.bis ? new Date(abo.bis).toLocaleDateString('de-CH') : '—';
+        return (
         <View key={f.id} style={styles.fahrerCard}>
           <View style={styles.fahrerHeader}>
             <Text style={styles.fahrerName}>{f.name ?? '(kein Name)'}</Text>
@@ -319,18 +325,23 @@ export default function AdminPanel() {
 
           {/* Abo-Status */}
           <View style={styles.aboZeile}>
-            {f.aboGueltigBis ? (
-              <Text style={f.aboGueltigBis > Date.now() ? styles.aboAktiv : styles.aboAbgelaufen}>
-                {f.aboGueltigBis > Date.now()
-                  ? `Abo aktiv bis ${new Date(f.aboGueltigBis).toLocaleDateString('de-CH')}`
-                  : `Abo abgelaufen am ${new Date(f.aboGueltigBis).toLocaleDateString('de-CH')}`}
+            {abo ? (
+              <Text style={abo.aktiv ? styles.aboAktiv : styles.aboAbgelaufen}>
+                {abo.stripeAktiv
+                  ? `Abo aktiv (Stripe) · nächste Belastung ${aboDatum}`
+                  : abo.aktiv
+                    ? `Abo aktiv bis ${aboDatum}`
+                    : `Abo abgelaufen am ${aboDatum}`}
               </Text>
             ) : (
               <Text style={styles.aboKein}>Kein Abo</Text>
             )}
-            <TouchableOpacity style={styles.aboBtn} onPress={() => aboVerlaengern(f.id)}>
-              <Text style={styles.aboBtnText}>+30 Tage</Text>
-            </TouchableOpacity>
+            {/* Bei laufendem Stripe-Abo haette der Knopf keine Wirkung auf die Belastung */}
+            {!abo?.stripeAktiv && (
+              <TouchableOpacity style={styles.aboBtn} onPress={() => aboVerlaengern(f.id)}>
+                <Text style={styles.aboBtnText}>+30 Tage</Text>
+              </TouchableOpacity>
+            )}
           </View>
 
           {f.fahrzeug && (f.fahrzeug.schildnummer || f.fahrzeug.marke || f.fahrzeug.jahrgang || f.fahrzeug.farbe) ? (
@@ -433,7 +444,8 @@ export default function AdminPanel() {
             )}
           </View>
         </View>
-      ))}
+        );
+      })}
 
       {/* Fahrgäste-Sektion */}
       <Text style={styles.sektionTitel}>Registrierte Fahrgäste ({fahrgaeste.length})</Text>

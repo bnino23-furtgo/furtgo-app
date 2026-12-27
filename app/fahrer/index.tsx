@@ -46,7 +46,7 @@ import { bestaetige } from '@/utils/dialog';
 
 async function abozahlungStarten() {
   try {
-    const callable = httpsCallable<unknown, { paymentUrl: string }>(functions, 'createAboPaymentPage');
+    const callable = httpsCallable<unknown, { paymentUrl: string }>(functions, 'createStripeAboSession');
     const result = await callable({});
     await Linking.openURL(result.data.paymentUrl);
   } catch (e) {
@@ -743,7 +743,7 @@ export default function FahrerDashboard() {
             },
             {
               text: t('fahrer.battOptErlauben'),
-              onPress: () => { FloatingBubble.requestIgnoreBatteryOptimization().catch(() => {}); },
+              onPress: () => { FloatingBubble.openBatterySettings().catch(() => {}); },
             },
           ]
         );

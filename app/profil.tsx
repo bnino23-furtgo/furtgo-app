@@ -20,14 +20,14 @@ import {
   reauthenticateWithCredential,
   signOut,
 } from 'firebase/auth';
-import { doc, setDoc, getDoc, getDocs, collection, query, where } from 'firebase/firestore';
+import { doc, setDoc, getDoc, getDocs, collection, onSnapshot, query, where } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import { auth, db, functions } from '@/constants/firebase';
 import { zeigeHinweis, bestaetige } from '@/utils/dialog';
+import { aboInfo, type FahrerAboFelder } from '@/utils/abo';
 import { useTranslation } from 'react-i18next';
 import { supportedLanguages, driverLanguages, changeLanguage } from '@/i18n';
 
-const SUMUP_LINK = 'https://pay.sumup.com/b2c/X8YC4RF074';
 const LEGAL_URL = 'https://furtgo.ch/legal.html';
 const HILFE_URL = 'https://furtgo.ch/hilfe.html';
 
@@ -50,7 +50,7 @@ export default function ProfilScreen() {
   const [bewertung, setBewertung] = useState<number | null>(null);
   const [anzahlFahrten, setAnzahlFahrten] = useState<number | null>(null);
   const [tarif, setTarif] = useState<number | null>(null);
-  const [aboGueltigBis, setAboGueltigBis] = useState<number | null>(null);
+  const [aboFelder, setAboFelder] = useState<FahrerAboFelder | null>(null);
 
   // Fahrgast-Infos
   const [anzahlFahrtenAlsFahrgast, setAnzahlFahrtenAlsFahrgast] = useState<number | null>(null);
@@ -102,7 +102,6 @@ export default function ProfilScreen() {
           setVerifiziert(d.verifiziert ?? null);
           setBewertung(d.bewertungsDurchschnitt ?? null);
           setTarif(d.preisProKm ?? null);
-          setAboGueltigBis(d.aboGueltigBis ?? null);
         }
 
         const fahrtenSnap = await getDocs(
@@ -123,6 +122,17 @@ export default function ProfilScreen() {
     laden();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Live, damit der Status nach der Zahlung in den Einstellungen sofort stimmt
+  useEffect(() => {
+    const uid = auth.currentUser?.uid;
+    if (!uid || !istFahrerRolle) return;
+    return onSnapshot(
+      doc(db, 'fahrer', uid),
+      (snap) => setAboFelder((snap.data() as FahrerAboFelder) ?? null),
+      () => {},
+    );
+  }, [istFahrerRolle]);
 
   const profilSpeichern = async () => {
     if (!vorname.trim() || !nachname.trim()) {
@@ -254,14 +264,11 @@ export default function ProfilScreen() {
     }
   };
 
-  const aboStatusText = () => {
-    if (!aboGueltigBis) return null;
-    const datum = new Date(aboGueltigBis);
-    const istAktiv = aboGueltigBis > Date.now();
-    return { aktiv: istAktiv, text: datum.toLocaleDateString('de-CH') };
+  const aboStand = aboInfo(aboFelder);
+  const abo = aboStand && {
+    aktiv: aboStand.aktiv,
+    text: aboStand.bis ? new Date(aboStand.bis).toLocaleDateString('de-CH') : '—',
   };
-
-  const abo = aboStatusText();
 
   if (datenladen) {
     return (
@@ -361,7 +368,7 @@ export default function ProfilScreen() {
             </View>
 
             {(!abo || !abo.aktiv) && (
-              <TouchableOpacity style={styles.aboButton} onPress={() => Linking.openURL(SUMUP_LINK)}>
+              <TouchableOpacity style={styles.aboButton} onPress={() => router.push('/fahrer/einstellungen' as any)}>
                 <Text style={styles.aboButtonText}>{t('profil.aboBezahlen')}</Text>
               </TouchableOpacity>
             )}
